@@ -12,6 +12,9 @@
     "apps/tutorial/src/templates/default/harness/diagram/*.ts",
     "apps/tutorial/src/templates/default/harness/diagram/layout.js",
     "apps/tutorial/src/templates/default/harness/diagram/glossary.js",
+    "apps/explainer/*.ts",
+    "apps/explainer/tests/*.ts",
+    "apps/explainer/src/flow.js",
     "scripts/*.ts",
     "vitest.config.ts",
     "playwright.config.ts"

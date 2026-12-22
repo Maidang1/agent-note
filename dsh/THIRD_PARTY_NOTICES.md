@@ -68,6 +68,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Geist、Geist Mono（图解页字体）
+
+`apps/explainer/fonts/` 下的 `geist-latin-wght.woff2` 与 `geist-mono-latin-wght.woff2` 取自 npm 包 `@fontsource-variable/geist@5.3.0` 与 `@fontsource-variable/geist-mono@5.3.0`（拉丁字符子集，可变字重），未修改。字体版权属于 The Geist Project Authors（https://github.com/vercel/geist-font），按 SIL Open Font License 1.1 分发，许可证原文在同目录的 `OFL.txt`。构建图解页时字体以 base64 内嵌进 `apps/explainer/dist/index.html`。
+
 ## 其他依赖
 
 其余依赖由 `pnpm install` 从 npm 安装，各自的许可证文件随包分发；`pnpm licenses list --prod` 列出全部依赖及其许可证。截至本文件更新时，生产依赖以 MIT、ISC、Apache-2.0、BSD-3-Clause 与 0BSD 为主，另有两处需要说明：

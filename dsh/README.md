@@ -10,6 +10,8 @@
 
 课程代码在本机的 Node.js 上运行：页面里的编辑器、终端和流程图经过一个本机运行时，把文件写到 `.cache/lesson-workspace/`，在那里执行命令。挂载的是 npm 上发布的 `@deepseek-ai/dsh-*@0.2.1-rc.2`，即上游固定 commit `687f282e` 的发布（标签 `dsh-v0.2.1-rc.2`），不复制、不改写。模型是确定性的脚本适配器，不需要 API 密钥。
 
+不想动手、只想看一遍的读者可以打开**图解页**（`/explained/`）：同样的课程，每一课的插件结构和消息流都从真实运行里记录下来，可以逐条回放，分“结构”和“时序”两种视图，点任意一条消息能看到它的内容（会话事件、工具调用的参数和结果、请求的要点）。它是一个自包含的 HTML 文件，`pnpm build` 时生成。
+
 ## 课程
 
 **从零开始**，给会写代码、但没接触过 agent 的读者：
@@ -62,6 +64,8 @@ pnpm install
 pnpm start        # 构建后启动 http://localhost:4321
 ```
 
+`pnpm start` 之后，图解页在 http://localhost:4321/explained/ ，教程顶栏也有“图解”链接。只生成图解页用 `pnpm explain:build`，产物 `apps/explainer/dist/index.html` 可以直接用浏览器打开。
+
 开发时用 `pnpm dev`（Astro 开发服务器，同样在 4321 端口）。两者都在本机运行课程代码，不需要联网；流程图预览占用 4300 端口。一次只开一个教程标签页：新打开的页面会结束上一个页面运行的进程。
 
 交互终端用的是 [node-pty](https://github.com/microsoft/node-pty)：macOS 和 Windows 有预编译包，Linux 上 `pnpm install` 需要 python3、make 和 g++。
@@ -81,8 +85,9 @@ pnpm lesson 2-tool-pipeline --solution        # 运行答案
 | `pnpm typecheck` | 仓库代码的类型检查，外加每一课起始代码和答案与模板合成后的类型检查 |
 | `pnpm test` | Vitest：每一课的起始代码和答案都运行一遍并检查输出和流程图 |
 | `pnpm lessons:verify-upstream` | 核对文档和课程里的上游链接都指向固定 commit 且路径存在，模板依赖版本与根目录一致（会克隆上游到 `.cache/`，或使用 `UPSTREAM_DIR`） |
-| `pnpm build` | 构建教程站点到 `apps/tutorial/dist` |
-| `pnpm test:e2e` | Playwright：站点渲染、经本机运行时运行一课并查看答案、交互终端、axe 无障碍检查（需先 `pnpm build`） |
+| `pnpm build` | 构建教程站点到 `apps/tutorial/dist`，再生成图解页 |
+| `pnpm explain:build` | 把每一课运行一遍，生成图解页 `apps/explainer/dist/index.html`；只改页面时加 `--reuse-data` 跳过运行 |
+| `pnpm test:e2e` | Playwright：站点渲染、经本机运行时运行一课并查看答案、交互终端、图解页的回放、axe 无障碍检查（需先 `pnpm build`） |
 | `pnpm check` | 按 CI 的顺序运行以上全部检查 |
 
 ## 目录
@@ -94,6 +99,7 @@ apps/tutorial/runtime                本机运行时：@webcontainer/api 的替�
 apps/tutorial/scripts                在本机 Node 上合成并运行课程、类型检查课程
 apps/tutorial/tests                  课程输出与流程图测试
 apps/tutorial/e2e                    浏览器端到端测试
+apps/explainer                       图解页：build.ts 运行课程并生成单个 HTML，src/ 是页面，tests/ 与 e2e/ 是它的测试
 docs/blog                            架构系列文章
 docs/decisions                       技术决定
 ```
@@ -103,9 +109,9 @@ docs/decisions                       技术决定
 ## 文档
 
 - [从架构读懂 DeepSeek Harness](docs/blog/README.md)：7 篇架构文章，教程第一部分的底稿。
-- 技术决定：[0001 上游基线与复用范围](docs/decisions/0001-upstream-baseline-and-reuse.md)、[0002 直接运行上游发布的内核包](docs/decisions/0002-run-upstream-packages.md)、[0003 用 TutorialKit 重写教学界面](docs/decisions/0003-tutorialkit.md)、[0004 以流程图为中心组织课程](docs/decisions/0004-flowchart.md)、[0005 课程代码在本机运行](docs/decisions/0005-local-runtime.md)。
+- 技术决定：[0001 上游基线与复用范围](docs/decisions/0001-upstream-baseline-and-reuse.md)、[0002 直接运行上游发布的内核包](docs/decisions/0002-run-upstream-packages.md)、[0003 用 TutorialKit 重写教学界面](docs/decisions/0003-tutorialkit.md)、[0004 以流程图为中心组织课程](docs/decisions/0004-flowchart.md)、[0005 课程代码在本机运行](docs/decisions/0005-local-runtime.md)、[0006 增加只读的图解页](docs/decisions/0006-explainer.md)。
 - [文档总览](docs/README.md)，包括 Explorer 时期的设计文档。
 
 ## 来源与许可
 
-学习对象：[deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（MIT）。内核插件 `@deepseek-ai/dsh-*@0.2.1-rc.2` 与框架包 `@deepseek-ai/cordis`、`@deepseek-ai/schemastery` 均以 MIT 许可从 npm 原样引入。课程里的插件、计算器工具、确定性模型适配器和课程运行器是本项目编写的教学代码。许可证原文与依赖说明见[第三方声明](THIRD_PARTY_NOTICES.md)。
+学习对象：[deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（MIT）。内核插件 `@deepseek-ai/dsh-*@0.2.1-rc.2` 与框架包 `@deepseek-ai/cordis`、`@deepseek-ai/schemastery` 均以 MIT 许可从 npm 原样引入。课程里的插件、计算器工具、确定性模型适配器和课程运行器是本项目编写的教学代码。图解页内嵌 Geist 与 Geist Mono 字体（OFL-1.1）。许可证原文与依赖说明见[第三方声明](THIRD_PARTY_NOTICES.md)。

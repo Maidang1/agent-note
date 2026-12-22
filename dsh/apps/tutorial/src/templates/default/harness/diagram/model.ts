@@ -55,6 +55,10 @@ export interface FlowStep {
   /** 接收方节点：事件的监听者、请求的处理者。 */
   to: string[]
   detail?: string
+  /** 派发参数里的纯数据（会话事件、工具调用和结果……）。只在 `LESSON_DIAGRAM_PAYLOADS=1` 时记录，图解页的消息检查器用。 */
+  payload?: unknown
+  /** `session/event` 写进的是哪个会话的日志。同样只在 `LESSON_DIAGRAM_PAYLOADS=1` 时记录，图解页用它分清父子 agent 各自的步骤。 */
+  session?: string
 }
 
 export interface Frame {

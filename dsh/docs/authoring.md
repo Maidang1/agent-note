@@ -53,6 +53,8 @@ await harness.dispose()
 - **简明模式**（默认）把连续的 `session/event` 合成一步 `log`，标签是“写入会话日志 ×N”，回放时跳过被合并的帧；节点和步骤的大白话说明在 `harness/diagram/glossary.js`。新课程引入新插件时，在 `NODES` 里给它加一句说明，否则只显示按服务推出的通用说明；引入新的会话事件类型时，加到 `LOG_TYPES`。讲解里引用具体的 `session/event · …` 步骤时，提醒读者切到“完整步骤”。
 - 预览服务由模板的 `start` 命令预加载（页面里运行课程时）；`pnpm lesson` 和测试不启动它，`LESSON_DIAGRAM_OUT=<文件>` 可以把时间线写成 JSON。
 
+图解页（`apps/explainer`，见 [0006](decisions/0006-explainer.md)）用同一份时间线和同一份 `glossary.js`：新课程不用为它另外写内容，`pnpm explain:build` 之后就出现在图解页里，概览取 `content.md` 标题后的第一段。所以第一段要能单独读懂；它以冒号结尾时，图解页会把紧跟着的引用、列表或代码块一起带上。
+
 写讲解时，先在本机用 `LESSON_DIAGRAM_OUT` 或浏览器确认图上实际出现了什么，再写“流程图上……”。终端默认收起，讲解里引用终端输出时提醒读者展开；如果一课只能靠终端讲清楚，在 frontmatter 里设 `terminal.open: true`（要连同 `panels` 一起写）。
 
 运行器只观察，不改变调用顺序和返回值。新课程需要的观察能力优先加到 `harness/` 里，让所有课程共用。

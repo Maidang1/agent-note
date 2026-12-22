@@ -157,6 +157,37 @@ function requestDetail(options: unknown): string | undefined {
   ].filter(Boolean).join('\n\n')
 }
 
+/** 图解页（apps/explainer）构建时打开：把派发的参数也记进时间线。预览页用不到，默认不记。 */
+const PAYLOADS = process.env.LESSON_DIAGRAM_PAYLOADS === '1'
+const MAX_TEXT = 600
+const MAX_ITEMS = 12
+
+/** 一个值里的纯数据：跳过函数和类实例（agent、session、AbortSignal），截断长字符串和长数组。 */
+function snapshot(value: unknown, depth = 0): unknown {
+  if (typeof value === 'string') return value.length > MAX_TEXT ? `${value.slice(0, MAX_TEXT)}…` : value
+  if (value === null || typeof value === 'number' || typeof value === 'boolean') return value
+  if (typeof value !== 'object' || depth >= 8) return undefined
+  if (Array.isArray(value)) {
+    const items = value.slice(0, MAX_ITEMS).map(item => snapshot(item, depth + 1) ?? null)
+    return value.length > MAX_ITEMS ? [...items, `…（共 ${value.length} 项）`] : items
+  }
+  const proto = Object.getPrototypeOf(value)
+  if (proto !== Object.prototype && proto !== null) return undefined
+  const copy: Record<string, unknown> = {}
+  for (const [key, item] of Object.entries(value)) {
+    const data = snapshot(item, depth + 1)
+    if (data !== undefined) copy[key] = data
+  }
+  return copy
+}
+
+/** 派发参数的纯数据：只剩一个参数时直接给出它，例如 `session/event` 的事件本身。 */
+function payloadOf(args: unknown[]): unknown {
+  const data = args.map(arg => snapshot(arg))
+    .filter(item => item !== undefined && !(typeof item === 'object' && item !== null && !Object.keys(item).length))
+  return data.length > 1 ? data : data[0]
+}
+
 function describe(previous: DiagramGraph | undefined, next: DiagramGraph): string {
   if (!previous) return next.nodes.length > 1 ? `已有 ${next.nodes.length - 1} 个插件` : '空的 Cordis 根'
   const label = new Map(next.nodes.map(node => [node.id, node.label]))
@@ -331,7 +362,9 @@ export class DiagramRecorder {
     if (name === 'session/event' && typeof event?.type === 'string') label = `${name} · ${event.type}`
     else if (name.startsWith('tools/') && typeof subject?.name === 'string') label = `${name} · ${subject.name}`
     else if (name === 'approval/request' && typeof subject?.toolName === 'string') label = `${name} · ${subject.toolName}`
-    this.step({ event: name, label, from, to })
+    const payload = PAYLOADS ? payloadOf(args) : undefined
+    const session = PAYLOADS && name === 'session/event' ? (args[0] as { id?: unknown } | undefined)?.id : undefined
+    this.step({ event: name, label, from, to, ...payload === undefined ? {} : { payload }, ...session === undefined ? {} : { session: String(session) } })
   }
 
   /** 往派发服务登记过内容的插件。agent 作用域里的登记只在派发对象是这个 agent 时算数。 */

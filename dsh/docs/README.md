@@ -13,6 +13,7 @@ Harness Explorer 现在是一个 TutorialKit 教程站点：在本机运行上�
 | [0003 用 TutorialKit 重写教学界面](decisions/0003-tutorialkit.md) | 当前的界面、运行环境与验证方式 |
 | [0004 以流程图为中心组织课程](decisions/0004-flowchart.md) | 预览面板里的分层流程图，以及课程怎样一步步画出它 |
 | [0005 课程代码在本机运行](decisions/0005-local-runtime.md) | 用本机运行时替换 WebContainer，保留 TutorialKit 界面 |
+| [0006 增加只读的图解页](decisions/0006-explainer.md) | 从每一课的真实运行生成一个可以逐条回放的单页图解 |
 
 ## Explorer 时期的设计文档
 

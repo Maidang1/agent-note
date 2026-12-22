@@ -9,7 +9,7 @@ import { createServer } from 'node:http'
 import { createConnection } from 'node:net'
 import { extname, join, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
-import { PREVIEW_PORTS, WORKSPACE } from './config.ts'
+import { EXPLAINER_FILE, EXPLAINER_MISSING, EXPLAINER_PATH, PREVIEW_PORTS, WORKSPACE } from './config.ts'
 import { attachRuntime } from './server.ts'
 
 const { values } = parseArgs({ options: { port: { type: 'string', default: '4321' }, host: { type: 'string', default: '127.0.0.1' } } })
@@ -44,6 +44,13 @@ function locate(pathname: string) {
 
 const server = createServer(async (request, response) => {
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
+  // 图解页是另一个构建产物（apps/explainer/dist），不在站点的 dist 里。
+  if (pathname === EXPLAINER_PATH || `${pathname}/` === EXPLAINER_PATH) {
+    const built = existsSync(EXPLAINER_FILE)
+    response.writeHead(built ? 200 : 404, { 'content-type': built ? TYPES['.html'] : TYPES['.txt'] })
+    response.end(built ? await readFile(EXPLAINER_FILE) : EXPLAINER_MISSING)
+    return
+  }
   const file = locate(pathname) ?? join(dist, '404.html')
   const status = locate(pathname) ? 200 : 404
   response.writeHead(status, {
